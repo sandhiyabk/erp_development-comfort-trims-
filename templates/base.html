@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Material Master Workbench{% endblock %} · Comfort Auto Trims</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{% url 'dashboard:home' %}">
+      <span class="brand-mark">CA</span>
+      <span>Comfort Auto Trims
+        <span class="brand-sub">Material Master Workbench</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="{% url 'dashboard:home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Dashboard</a>
+      <a href="{% url 'materials:list' %}" {% if request.resolver_match.namespace == 'materials' and request.resolver_match.url_name == 'list' %}class="active"{% endif %}>Materials</a>
+      {% if user.profile.role == 'APPROVER' %}
+        <a href="{% url 'approvals:list' %}" {% if request.resolver_match.namespace == 'approvals' %}class="active"{% endif %}>Approvals</a>
+      {% endif %}
+      {% if user.profile.role == 'CREATOR' %}
+        <a href="{% url 'dashboard:upload' %}" {% if request.resolver_match.url_name == 'upload' %}class="active"{% endif %}>Upload</a>
+      {% endif %}
+      <a href="{% url 'activity:reports' %}" {% if request.resolver_match.namespace == 'activity' %}class="active"{% endif %}>Reports</a>
+    </nav>
+
+    <div class="user-chip">
+      <span class="user-avatar">{{ user.profile.display_name|slice:":1" }}</span>
+      <span class="user-meta">
+        <span class="user-name">{{ user.profile.display_name }}</span>
+        <span class="role-badge {% if user.profile.role == 'APPROVER' %}role-approver{% endif %}">{{ user.profile.get_role_display }}</span>
+      </span>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">Sign out</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endif %}
+
+<main class="page">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="toast toast-{{ message.tags|default:'info' }} toast-show" style="position:static;margin-bottom:12px;max-width:none;opacity:1;transform:none;">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<div id="toast-container" aria-live="polite"></div>
+
+{# Off-canvas activity drawer used by the Dashboard "View Full Report" button. #}
+<div id="drawer-overlay"></div>
+<aside id="activity-drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Activity Report</h2>
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="Close">&times;</button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
+</body>
+</html>

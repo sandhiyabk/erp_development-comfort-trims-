@@ -1,0 +1,16 @@
+{% load materials_extras %}
+<div class="tab-panel active">
+  <p class="tab-hint">
+    {% if active_tab == 'general' %}Basic identity, description, weights and classification.
+    {% elif active_tab == 'sales' %}Sales organisation and distribution data.
+    {% elif active_tab == 'planning' %}MRP and procurement planning parameters.
+    {% else %}Valuation, pricing and accounting settings.{% endif %}
+  </p>
+  <div class="form-grid">
+    {% for field in form %}
+      {% if field.name|tab_of == active_tab %}
+        {% include "materials/partials/field.html" %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

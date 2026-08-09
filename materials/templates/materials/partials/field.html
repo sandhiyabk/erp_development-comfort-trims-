@@ -1,0 +1,15 @@
+{% load materials_extras %}
+<div class="field {% if field.field.required %}required{% endif %} {% if field.errors %}has-error{% endif %} {% if field.name|is_wide %}field-wide{% endif %} {% if field.field.widget.input_type == 'checkbox' %}field-checkbox{% endif %}">
+  {% if field.field.widget.input_type == "checkbox" %}
+    <label class="checkbox-label" for="{{ field.id_for_label }}">
+      {{ field }}
+      <span>{{ field.label }}{% if field.field.required %} *{% endif %}</span>
+    </label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  {% endif %}
+  <div id="field-err-{{ field.name }}" class="field-error">
+    {% for error in field.errors %}<ul class="err-msg"><li>{{ error }}</li></ul>{% endfor %}
+  </div>
+</div>

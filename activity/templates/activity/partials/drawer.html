@@ -1,0 +1,5 @@
+{# Off-canvas drawer body. Loaded via hx-get from the Dashboard button. #}
+<h2 class="card-title" style="margin-bottom:4px;">Activity Report</h2>
+<p class="card-sub report-meta" style="margin-bottom:16px;">{{ page_obj.paginator.count }} activity entries · reverse-chronological</p>
+<a href="{% url 'activity:reports' %}" class="drawer-link">Open full report &rarr;</a>
+{% include "activity/partials/activity_list.html" with is_drawer=True %}

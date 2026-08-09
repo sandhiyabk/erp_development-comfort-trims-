@@ -1,0 +1,19 @@
+{% load materials_extras %}
+<div id="validation-summary"
+     {% if oob %}hx-swap-oob="true"{% endif %}
+     class="validation-summary" role="alert">
+  <h3>Please fix the following before saving:</h3>
+  <ul>
+    {% for field_name, label, errors in form.summary_errors %}
+      {% if field_name == "__all__" %}
+        <li><strong>{{ label }}:</strong>
+          {% for err in errors %}{{ err }}{% if not forloop.last %}; {% endif %}{% endfor %}
+        </li>
+      {% else %}
+        <li><a href="#id_{{ field_name }}">{{ label }}:</a>
+          {% for err in errors %}{{ err }}{% if not forloop.last %}; {% endif %}{% endfor %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>

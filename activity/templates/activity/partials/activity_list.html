@@ -1,0 +1,57 @@
+{% load url_replace %}
+{# Shared list partial: full page and drawer both include this. #}
+{% if is_drawer %}
+<form class="filters" method="get"
+      hx-get="{% url 'activity:reports' %}"
+      hx-target="#drawer-body"
+      hx-swap="innerHTML">
+  <input type="hidden" name="drawer" value="1">
+{% else %}
+<form class="filters" method="get">
+{% endif %}
+  <select name="actor" class="input" onchange="this.form.requestSubmit()">
+    <option value="">All users</option>
+    {% for u in users %}
+      <option value="{{ u.id }}" {% if filter_actor == u.id|stringformat:"s" %}selected{% endif %}>{{ u.profile.display_name|default:u.username }}</option>
+    {% endfor %}
+  </select>
+  <select name="verb" class="input" onchange="this.form.requestSubmit()">
+    <option value="">All actions</option>
+    {% for value, label in verbs %}
+      <option value="{{ value }}" {% if filter_verb == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-outline">Filter</button>
+  {% if filter_actor or filter_verb %}
+    <a href="{% url 'activity:reports' %}{% if is_drawer %}?drawer=1{% endif %}" class="btn btn-ghost">Clear</a>
+  {% endif %}
+</form>
+
+{% if page_obj.object_list %}
+  <ul class="activity-list">
+    {% for item in page_obj %}
+      <li>
+        <span class="activity-avatar">{{ item.actor.profile.display_name|slice:":1"|default:item.actor.username|slice:":1" }}</span>
+        <div style="flex:1;">
+          <div class="activity-verb">
+            {{ item.actor.profile.display_name|default:item.actor.username }}
+            <span class="verb verb-{{ item.verb }}">{{ item.get_verb_display }}</span>
+          </div>
+          {% if item.detail %}<div class="activity-detail">{{ item.detail }}</div>{% endif %}
+          <div class="activity-time">
+            {% if item.material %}
+              <a class="activity-material" href="{% url 'materials:detail' item.material.material_no %}">{{ item.material.material_no }}</a> ·
+            {% endif %}
+            {{ item.created_at|date:"d M Y H:i" }}
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "partials/pagination.html" with hx_target="#drawer-body" %}
+{% else %}
+  <div class="empty">
+    <div class="empty-icon">&#128203;</div>
+    <p>No activity matches these filters.</p>
+  </div>
+{% endif %}

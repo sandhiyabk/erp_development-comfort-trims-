@@ -1,0 +1,7 @@
+{% if field_errors %}
+<ul class="err-msg" id="field-err-{{ field_name }}">
+  {% for error in field_errors %}<li>{{ error }}</li>{% endfor %}
+</ul>
+{% else %}
+<div id="field-err-{{ field_name }}"></div>
+{% endif %}

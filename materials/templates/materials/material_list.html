@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Materials{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Material Master</h1>
+    <p class="page-sub">Browse all material records{% if is_approver %} (drafts are not shown to approvers){% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {% if not is_approver %}
+      <a href="{% url 'materials:create' %}" class="btn btn-primary">+ New Material</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-pad">
+    <form class="filters" method="get">
+      <input type="text" name="q" value="{{ search }}" class="input" placeholder="Search material no. or description…" style="max-width:320px;">
+      <select name="status" class="input" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline">Filter</button>
+      {% if search or status_filter %}
+        <a href="{% url 'materials:list' %}" class="btn btn-ghost">Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Material No.</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Type</th>
+            <th>Created By</th>
+            <th>Approver</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for material in page_obj %}
+          <tr>
+            <td><a class="mono" href="{% url 'materials:detail' material.material_no %}">{{ material.material_no }}</a></td>
+            <td>{{ material.description }}</td>
+            <td><span class="badge badge-{{ material.status }}">{{ material.get_status_display }}</span></td>
+            <td>{{ material.get_material_type_display }}</td>
+            <td>{{ material.creator.profile.display_name|default:material.creator.username }}</td>
+            <td class="cell-muted">
+              {% if material.approver %}{{ material.approver.profile.display_name|default:material.approver.username }}{% else %}—{% endif %}
+            </td>
+            <td class="cell-muted">{{ material.updated_at|date:"d M Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7">
+              <div class="empty">
+                <div class="empty-icon">&#128269;</div>
+                <p>No materials found.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+
+{% endblock %}

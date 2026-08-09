@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Approvals Queue</h1>
+    <p class="page-sub">Pending submissions, plus materials approved within the last 7 days</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'materials:list' %}" class="btn btn-ghost">Browse Materials</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-pad">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Material No.</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Created By</th>
+          <th>Approver</th>
+          <th>Submitted</th>
+          <th>Decision</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for material in page_obj %}
+          {% include "approvals/partials/approval_row.html" with reject_error=None %}
+        {% empty %}
+          <tr>
+            <td colspan="7">
+              <div class="empty">
+                <div class="empty-icon">&#9745;</div>
+                <p>Nothing awaiting your decision. You're all caught up.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Activity Report</h1>
+    <p class="page-sub report-meta">{{ page_obj.paginator.count }} activity entries · reverse-chronological</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'dashboard:home' %}" class="btn btn-ghost">&larr; Dashboard</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-pad">
+    {% include "activity/partials/activity_list.html" %}
+  </div>
+</div>
+
+{% endblock %}

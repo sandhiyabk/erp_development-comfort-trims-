@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{% if material %}Edit {{ material.material_no }}{% else %}New Material{% endif %}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{% if material %}Edit Material{% else %}Manual Entry{% endif %}</h1>
+    <p class="page-sub">
+      {% if material %}
+        {{ material.material_no }} · {{ material.description }}
+      {% else %}
+        A material number is auto-generated as <span class="mono">R&hellip;</span> when you save.
+      {% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'materials:list' %}" class="btn btn-ghost">&larr; Back to list</a>
+  </div>
+</div>
+
+{# Summary banner target - populated out-of-band when a full submit fails. #}
+<div id="validation-summary">
+  {% if form.errors and not request.htmx %}
+    {% include "materials/partials/validation_summary.html" %}
+  {% endif %}
+</div>
+
+{% include "materials/partials/material_form.html" %}
+
+{% endblock %}

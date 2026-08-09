@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card">
+    <span class="brand-mark" style="font-size:20px;width:44px;height:44px;">CA</span>
+    <h1>Material Master Workbench</h1>
+    <p class="sub">Comfort Auto Trims — sign in to continue.</p>
+
+    {% if form.errors %}
+      <div class="validation-summary">
+        <h3>Unable to sign in</h3>
+        <ul><li>Please enter a correct username and password. Note that both fields may be case-sensitive.</li></ul>
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      <div class="field required">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="field required">
+        <label for="id_password">Password</label>
+        {{ form.password }}
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign in</button>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+
+    <div class="login-hint">
+      Demo credentials (seeded by <code>manage.py seed_demo_data</code>):
+      <br><code>priya</code> / <code>rekha</code> — Creator
+      <br><code>arun</code> — Approver
+      <br>password: <code>coat@123</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

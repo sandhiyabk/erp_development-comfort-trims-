@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ material.material_no }} · {{ material.description }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Material Detail</h1>
+    <p class="page-sub">
+      <span class="material-no">{{ material.material_no }}</span>
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'materials:list' %}" class="btn btn-ghost">&larr; Back to list</a>
+  </div>
+</div>
+
+{# Toolbar (status badge + role/status-aware actions) - swapped by HTMX #}
+<div id="detail-toolbar">
+  {% include "materials/partials/detail_toolbar.html" %}
+</div>
+
+<div class="detail-grid">
+  <div class="card card-pad">
+    <h2 class="card-title">Master Data</h2>
+    <p class="card-sub">Created by {{ material.creator.profile.display_name|default:material.creator.username }}
+      · Updated {{ material.updated_at|date:"d M Y H:i" }}</p>
+
+    <div class="section-label">General</div>
+    <dl class="kv-grid">
+      <div class="kv"><dt>Company ID</dt><dd>{{ material.get_company_id_display }}</dd></div>
+      <div class="kv"><dt>Description</dt><dd>{{ material.description }}</dd></div>
+      <div class="kv"><dt>Material Type</dt><dd>{{ material.get_material_type_display }}</dd></div>
+      <div class="kv"><dt>Base Unit</dt><dd>{{ material.get_base_uom_display }}</dd></div>
+      <div class="kv"><dt>Old Material No.</dt><dd>{{ material.old_material_number|default:"—" }}</dd></div>
+      <div class="kv"><dt>Customer Material No.</dt><dd>{{ material.customer_material_number|default:"—" }}</dd></div>
+      <div class="kv"><dt>Division</dt><dd>{{ material.division }}</dd></div>
+      <div class="kv"><dt>Gross / Net Weight</dt><dd>{% if material.gross_weight is not None %}{{ material.gross_weight }} {{ material.weight_unit|default:"" }} / {% if material.net_weight is not None %}{{ material.net_weight }} {{ material.weight_unit }}{% else %}—{% endif %}{% else %}—{% endif %}</dd></div>
+      <div class="kv"><dt>Volume</dt><dd>{% if material.volume is not None %}{{ material.volume }} {{ material.volume_unit|default:"" }}{% else %}—{% endif %}</dd></div>
+      <div class="kv"><dt>HSN/SAC</dt><dd class="mono">{{ material.hsn_sac }}</dd></div>
+      <div class="kv"><dt>Deletion Flag</dt><dd>{% if material.deletion_flag %}Yes{% else %}No{% endif %}</dd></div>
+    </dl>
+
+    <div class="section-label">Sales</div>
+    <dl class="kv-grid">
+      <div class="kv"><dt>Sales Org</dt><dd>{{ material.sales_org }}</dd></div>
+      <div class="kv"><dt>Delivering Plant</dt><dd>{{ material.delivering_plant }}</dd></div>
+      <div class="kv"><dt>Sales Unit</dt><dd>{{ material.sales_unit|default:"—" }}</dd></div>
+      <div class="kv"><dt>Item Category Group</dt><dd>{{ material.item_category_group }}</dd></div>
+      <div class="kv"><dt>Account Assignment Group</dt><dd>{{ material.account_assignment_group }}</dd></div>
+      <div class="kv"><dt>Tax Classification</dt><dd>{{ material.tax_classification }}</dd></div>
+      <div class="kv"><dt>Profit Center</dt><dd>{{ material.profit_center|default:"—" }}</dd></div>
+    </dl>
+
+    <div class="section-label">Planning</div>
+    <dl class="kv-grid">
+      <div class="kv"><dt>MRP Group</dt><dd>{{ material.mrp_group|default:"—" }}</dd></div>
+      <div class="kv"><dt>MRP Type</dt><dd>{{ material.mrp_type }}</dd></div>
+      <div class="kv"><dt>MRP Controller</dt><dd>{{ material.mrp_controller }}</dd></div>
+      <div class="kv"><dt>ABC Indicator</dt><dd>{{ material.abc_indicator|default:"—" }}</dd></div>
+      <div class="kv"><dt>Lot Size</dt><dd>{{ material.lot_size }}</dd></div>
+      <div class="kv"><dt>Procurement Type</dt><dd>{{ material.procurement_type }}</dd></div>
+      <div class="kv"><dt>Special Procurement</dt><dd>{{ material.special_procurement|default:"—" }}</dd></div>
+      <div class="kv"><dt>Planned Delivery Days</dt><dd>{{ material.planned_delivery_days|default:"—" }}</dd></div>
+      <div class="kv"><dt>In-house Production Days</dt><dd>{{ material.in_house_production_days|default:"—" }}</dd></div>
+      <div class="kv"><dt>GR Processing Days</dt><dd>{{ material.gr_processing_days|default:"—" }}</dd></div>
+      <div class="kv"><dt>Safety Stock</dt><dd>{{ material.safety_stock|default:"—" }}</dd></div>
+      <div class="kv"><dt>Total Replenishment Lead Time</dt><dd>{{ material.total_replenishment_lead_time|default:"—" }}</dd></div>
+      <div class="kv"><dt>Period Indicator</dt><dd>{{ material.period_indicator|default:"—" }}</dd></div>
+    </dl>
+
+    <div class="section-label">Finance</div>
+    <dl class="kv-grid">
+      <div class="kv"><dt>Currency</dt><dd>{{ material.currency_code }}</dd></div>
+      <div class="kv"><dt>Value Group</dt><dd>{{ material.value_group }}</dd></div>
+      <div class="kv"><dt>Price Type</dt><dd>{{ material.price_type }}</dd></div>
+      <div class="kv"><dt>Price Unit</dt><dd>{{ material.price_unit|default:"—" }}</dd></div>
+      <div class="kv"><dt>Total Value</dt><dd>{{ material.total_value|default:"—" }}</dd></div>
+      <div class="kv"><dt>Tax Price</dt><dd>{{ material.tax_price|default:"—" }}</dd></div>
+      <div class="kv"><dt>Total Stock</dt><dd class="cell-muted">{{ material.total_stock|default:"system-calculated" }}</dd></div>
+      <div class="kv"><dt>Valuation Category</dt><dd>{{ material.valuation_category|default:"—" }}</dd></div>
+      <div class="kv"><dt>Valuation Type</dt><dd>{{ material.valuation_type|default:"—" }}</dd></div>
+      <div class="kv"><dt>Material Ledger Active</dt><dd>{% if material.material_ledger_active %}Yes{% else %}No{% endif %}</dd></div>
+    </dl>
+  </div>
+
+  <div class="card card-pad">
+    <h2 class="card-title">Workflow History</h2>
+    <p class="card-sub">Decisions recorded against this material</p>
+    {% if history %}
+      <ul class="timeline" style="margin-top:16px;">
+        {% for entry in history %}
+          <li>
+            <div class="t-title">{{ entry.get_action_display }}</div>
+            <div class="t-meta">{{ entry.actor.profile.display_name|default:entry.actor.username }} · {{ entry.created_at|date:"d M Y H:i" }}</div>
+            {% if entry.reason %}<span class="t-reason">Reason: {{ entry.reason }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty"><p>No workflow actions yet.</p></div>
+    {% endif %}
+
+    <div class="section-label">Timestamps</div>
+    <dl class="kv-grid">
+      <div class="kv"><dt>Created</dt><dd>{{ material.created_at|date:"d M Y H:i" }}</dd></div>
+      <div class="kv"><dt>Submitted</dt><dd>{{ material.submitted_at|date:"d M Y H:i"|default:"—" }}</dd></div>
+      <div class="kv"><dt>Approved</dt><dd>{{ material.approved_at|date:"d M Y H:i"|default:"—" }}</dd></div>
+      <div class="kv"><dt>Rejected</dt><dd>{{ material.rejected_at|date:"d M Y H:i"|default:"—" }}</dd></div>
+    </dl>
+  </div>
+</div>
+
+{% endblock %}

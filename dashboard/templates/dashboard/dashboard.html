@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Welcome, {{ user.profile.display_name }}</h1>
+    <p class="page-sub">{{ user.profile.get_role_display }} workspace · Comfort Auto Trims</p>
+  </div>
+  <div class="page-actions">
+    {% if role == 'CREATOR' %}
+      <a href="{% url 'materials:create' %}" class="btn btn-primary">+ New Material</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card stat-primary">
+    <div class="stat-label">Total Materials</div>
+    <div class="stat-value">{{ stats.total_materials }}</div>
+    <div class="stat-meta">All records in the master</div>
+  </div>
+  <div class="stat-card stat-warning">
+    <div class="stat-label">Pending Approval</div>
+    <div class="stat-value">{{ stats.pending_approval }}</div>
+    <div class="stat-meta">Awaiting approver decision</div>
+  </div>
+  <div class="stat-card stat-info">
+    <div class="stat-label">Drafts In Progress</div>
+    <div class="stat-value">{{ stats.drafts_in_progress }}</div>
+    <div class="stat-meta">Not yet submitted</div>
+  </div>
+  <div class="stat-card stat-success">
+    <div class="stat-label">Approved This Month</div>
+    <div class="stat-value">{{ stats.approved_this_month }}</div>
+    <div class="stat-meta">Since the start of the month</div>
+  </div>
+</div>
+
+<div class="actions-grid">
+  {% if role == 'CREATOR' %}
+    <a href="{% url 'dashboard:upload' %}" class="action-tile">
+      <span class="action-icon ic-warning">&#8682;</span>
+      <div class="action-title">Upload Materials</div>
+      <p class="action-desc">Bulk import from Excel/CSV (coming soon)</p>
+    </a>
+    <a href="{% url 'materials:create' %}" class="action-tile">
+      <span class="action-icon">+</span>
+      <div class="action-title">Create Material</div>
+      <p class="action-desc">Open the manual-entry workbench</p>
+    </a>
+  {% endif %}
+
+  {% if role == 'APPROVER' %}
+    <a href="{% url 'approvals:list' %}" class="action-tile">
+      <span class="action-icon ic-warning">&#9745;</span>
+      <div class="action-title">Review Approvals
+        {% if stats.pending_approval %}
+          <span class="badge badge-PENDING" style="margin-left:6px;">{{ stats.pending_approval }} waiting</span>
+        {% endif %}
+      </div>
+      <p class="action-desc">Approve or reject submitted materials</p>
+    </a>
+  {% endif %}
+
+  <a href="{% url 'materials:list' %}" class="action-tile">
+    <span class="action-icon ic-success">&#9776;</span>
+    <div class="action-title">Browse Materials</div>
+    <p class="action-desc">Search and review the material master</p>
+  </a>
+</div>
+
+<div class="dash-grid">
+  <div class="card card-pad">
+    <h2 class="card-title">Status Overview</h2>
+    <p class="card-sub">Distribution across the material master</p>
+    <div class="mini-stats">
+      {% for label, count in status_breakdown %}
+        <div class="mini-stat">
+          <div class="v">{{ count }}</div>
+          <div class="l">{{ label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <h2 class="card-title">Activity Report</h2>
+    <p class="card-sub">Recent activity across the workbench</p>
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="v">{{ activity.submitted_30d }}</div>
+        <div class="l">Submissions · 30d</div>
+      </div>
+      <div class="mini-stat">
+        <div class="v">{{ activity.approved_30d }}</div>
+        <div class="l">Approvals · 30d</div>
+      </div>
+      <div class="mini-stat">
+        <div class="v">{{ activity.rejected_30d }}</div>
+        <div class="l">Rejections · 30d</div>
+      </div>
+    </div>
+    <button type="button"
+            class="btn btn-outline"
+            data-open-drawer
+            hx-get="{% url 'activity:reports' %}?drawer=1"
+            hx-target="#drawer-body"
+            hx-swap="innerHTML">View Full Report &rarr;</button>
+  </div>
+</div>
+
+{% endblock %}

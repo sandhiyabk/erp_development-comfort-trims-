@@ -1,0 +1,58 @@
+<span class="badge badge-{{ material.status }}">{{ material.get_status_display }}</span>
+<span class="detail-toolbar">
+  {% if actions.can_edit %}
+    <a class="btn btn-outline" href="{% url 'materials:edit' material.material_no %}">Edit</a>
+  {% endif %}
+  {% if actions.can_submit %}
+    <form method="post" action="{% url 'materials:submit' material.material_no %}"
+          hx-post="{% url 'materials:submit' material.material_no %}"
+          hx-target="#detail-toolbar" hx-swap="innerHTML">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Submit for Approval</button>
+    </form>
+  {% endif %}
+  {% if actions.can_resubmit %}
+    <form method="post" action="{% url 'materials:resubmit' material.material_no %}"
+          hx-post="{% url 'materials:resubmit' material.material_no %}"
+          hx-target="#detail-toolbar" hx-swap="innerHTML">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Resubmit for Approval</button>
+    </form>
+  {% endif %}
+  {% if actions.can_delete %}
+    <form method="post" action="{% url 'materials:delete' material.material_no %}"
+          hx-post="{% url 'materials:delete' material.material_no %}"
+          hx-target="#detail-toolbar" hx-swap="innerHTML"
+          data-confirm="Delete this draft? This cannot be undone.">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  {% endif %}
+  {% if actions.can_approve %}
+    <form method="post" action="{% url 'approvals:approve' material.material_no %}"
+          hx-post="{% url 'approvals:approve' material.material_no %}"
+          hx-target="#detail-toolbar" hx-swap="innerHTML">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success">Approve</button>
+    </form>
+  {% endif %}
+  {% if actions.can_reject %}
+    <button type="button" class="btn btn-danger" data-toggle-reject="reject-box-detail">Reject</button>
+  {% endif %}
+</span>
+
+{% if actions.can_reject %}
+<div id="reject-box-detail" class="reject-box" hidden>
+  <form method="post" action="{% url 'approvals:reject' material.material_no %}"
+        hx-post="{% url 'approvals:reject' material.material_no %}"
+        hx-target="#detail-toolbar" hx-swap="innerHTML">
+    {% csrf_token %}
+    <label for="reason" style="font-size:12px;font-weight:600;color:var(--text-2);">Rejection reason (required)</label>
+    <textarea name="reason" id="reason" class="input" placeholder="Explain why this material is being rejected…"></textarea>
+    <div class="reject-box-actions">
+      <button type="button" class="btn btn-ghost" data-toggle-reject="reject-box-detail">Cancel</button>
+      <button type="submit" class="btn btn-danger">Confirm Reject</button>
+    </div>
+  </form>
+</div>
+{% endif %}

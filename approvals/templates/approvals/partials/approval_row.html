@@ -1,0 +1,42 @@
+{# Single row in the approvals queue. Both approve/reject responses target
+   this row's id, swapping the whole row (success = deleted out-of-band). #}
+<tr id="row-{{ material.material_no }}">
+  <td><a class="mono" href="{% url 'materials:detail' material.material_no %}">{{ material.material_no }}</a></td>
+  <td>{{ material.description }}</td>
+  <td><span class="badge badge-{{ material.status }}">{{ material.get_status_display }}</span></td>
+  <td>{{ material.creator.profile.display_name|default:material.creator.username }}</td>
+  <td class="cell-muted">{% if material.approver %}{{ material.approver.profile.display_name|default:material.approver.username }}{% else %}—{% endif %}</td>
+  <td class="cell-muted">{{ material.submitted_at|date:"d M Y H:i"|default:"—" }}</td>
+  <td>
+    {% if material.status == 'PENDING' %}
+      <div class="table-actions">
+        <form method="post" action="{% url 'approvals:approve' material.material_no %}"
+              hx-post="{% url 'approvals:approve' material.material_no %}"
+              hx-target="#row-{{ material.material_no }}" hx-swap="outerHTML">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success btn-sm">Approve</button>
+        </form>
+        <button type="button" class="btn btn-danger btn-sm"
+                data-toggle-reject="reject-box-{{ material.material_no }}">Reject</button>
+      </div>
+      <div id="reject-box-{{ material.material_no }}" class="reject-box" hidden>
+        <form method="post" action="{% url 'approvals:reject' material.material_no %}"
+              hx-post="{% url 'approvals:reject' material.material_no %}"
+              hx-target="#row-{{ material.material_no }}" hx-swap="outerHTML">
+          {% csrf_token %}
+          <label for="reason-{{ material.material_no }}" style="font-size:12px;font-weight:600;color:var(--text-2);">Rejection reason (required)</label>
+          <textarea name="reason" id="reason-{{ material.material_no }}" class="input"
+                    placeholder="Explain why this material is rejected…">{{ reason_value|default:"" }}</textarea>
+          {% if reject_error %}<ul class="err-msg"><li>{{ reject_error }}</li></ul>{% endif %}
+          <div class="reject-box-actions">
+            <button type="button" class="btn btn-ghost btn-sm"
+                    data-toggle-reject="reject-box-{{ material.material_no }}">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm">Confirm Reject</button>
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <span class="cell-muted">—</span>
+    {% endif %}
+  </td>
+</tr>
