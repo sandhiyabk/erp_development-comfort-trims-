@@ -41,13 +41,15 @@
             <th>Created By</th>
             <th>Approver</th>
             <th>Updated</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {% for material in page_obj %}
+          {% for row in rows %}
+          {% with material=row.material actions=row.actions %}
           <tr>
             <td><a class="mono" href="{% url 'materials:detail' material.material_no %}">{{ material.material_no }}</a></td>
-            <td>{{ material.description }}</td>
+            <td><a href="{% url 'materials:detail' material.material_no %}">{{ material.description }}</a></td>
             <td><span class="badge badge-{{ material.status }}">{{ material.get_status_display }}</span></td>
             <td>{{ material.get_material_type_display }}</td>
             <td>{{ material.creator.profile.display_name|default:material.creator.username }}</td>
@@ -55,10 +57,28 @@
               {% if material.approver %}{{ material.approver.profile.display_name|default:material.approver.username }}{% else %}—{% endif %}
             </td>
             <td class="cell-muted">{{ material.updated_at|date:"d M Y H:i" }}</td>
+            <td>
+              <div class="table-actions">
+                {% if actions.can_view %}
+                  <a class="btn btn-sm btn-outline" href="{% url 'materials:detail' material.material_no %}">View</a>
+                {% endif %}
+                {% if actions.can_edit %}
+                  <a class="btn btn-sm btn-outline" href="{% url 'materials:edit' material.material_no %}">Edit</a>
+                {% endif %}
+                {% if actions.can_delete %}
+                  <form method="post" action="{% url 'materials:delete' material.material_no %}"
+                        data-confirm="Delete this draft? This cannot be undone.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
           </tr>
+          {% endwith %}
           {% empty %}
           <tr>
-            <td colspan="7">
+            <td colspan="8">
               <div class="empty">
                 <div class="empty-icon">&#128269;</div>
                 <p>No materials found.</p>

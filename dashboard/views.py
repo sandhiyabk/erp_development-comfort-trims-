@@ -1,13 +1,22 @@
-"""Dashboard: stat cards, role-scoped quick actions, activity summary."""
+"""Dashboard: stat cards, role-scoped quick actions, activity summary + bulk upload."""
 
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
 from accounts.models import Profile, get_profile
+from materials.importers import (
+    MAX_UPLOAD_BYTES,
+    build_template_csv,
+    build_template_xlsx,
+    import_materials,
+    read_material_rows,
+)
 from materials.models import ActivityLog, Material
 
 
@@ -71,7 +80,59 @@ def home(request):
     )
 
 
+def _require_creator(request):
+    if _role(request) != Profile.CREATOR:
+        raise PermissionDenied("Only creators may import materials.")
+
+
 @login_required
-def upload_stub(request):
-    """Non-goal placeholder: bulk upload is intentionally not implemented."""
-    return render(request, "dashboard/upload_stub.html")
+def upload_materials(request):
+    """Bulk-import material drafts from an uploaded Excel/CSV file."""
+    _require_creator(request)
+
+    result = None
+    error = None
+    filename = ""
+    if request.method == "POST":
+        uploaded = request.FILES.get("file")
+        if not uploaded:
+            error = "Please choose an .xlsx or .csv file to upload."
+        elif uploaded.size > MAX_UPLOAD_BYTES:
+            error = "File is too large. Maximum size is 20 MB."
+        else:
+            try:
+                rows = read_material_rows(uploaded, uploaded.name)
+                result = import_materials(rows, request.user)
+                filename = uploaded.name
+            except ValueError as exc:
+                error = str(exc)
+
+    return render(
+        request,
+        "dashboard/upload.html",
+        {"result": result, "error": error, "filename": filename},
+    )
+
+
+@login_required
+def upload_template(request):
+    """Download a starter .xlsx or .csv template with the expected headers."""
+    _require_creator(request)
+    fmt = request.GET.get("format", "xlsx").lower().lstrip(".")
+    if fmt == "csv":
+        content = build_template_csv()
+        response = HttpResponse(
+            content, content_type="text/csv; charset=utf-8"
+        )
+        response["Content-Disposition"] = (
+            'attachment; filename="material_master_template.csv"'
+        )
+        return response
+    buffer = build_template_xlsx()
+    response = HttpResponse(
+        buffer.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = (
+        'attachment; filename="material_master_template.xlsx"'
+    )
+    return response

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Upload Materials{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Upload Materials</h1>
+    <p class="page-sub">Bulk-create material drafts from an Excel or CSV file, or switch to manual entry.</p>
+  </div>
+</div>
+
+<div class="upload-grid">
+  <div class="card card-pad">
+    <form method="post" enctype="multipart/form-data" class="upload-form" id="upload-form">
+      {% csrf_token %}
+      <div class="dropzone" id="dropzone">
+        <input type="file" name="file" id="file-input" accept=".xlsx,.csv" hidden>
+        <div class="dropzone-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+        </div>
+        <h4 id="dropzone-title">Drag &amp; drop your Excel file here</h4>
+        <p>Supports .xlsx and .csv up to 20 MB. Use the standard template for best results.</p>
+        <div class="dz-actions">
+          <label for="file-input" class="btn btn-primary">Browse Files</label>
+          <a class="btn btn-secondary" href="{% url 'dashboard:upload_template' %}?format=xlsx">Download Template</a>
+          <a class="btn btn-secondary" href="{% url 'dashboard:upload_template' %}?format=csv">Download CSV</a>
+        </div>
+      </div>
+
+      <div class="divider-row"><div class="line"></div>Or<div class="line"></div></div>
+
+      <a class="btn btn-secondary btn-block" href="{% url 'materials:create' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 5v14M5 12h14"/></svg>
+        Create a Material Manually
+      </a>
+
+      <button type="submit" class="btn btn-primary btn-block upload-submit">Upload File</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Import Results</h3>
+        <div class="sub">What happened with the uploaded rows</div>
+      </div>
+    </div>
+
+    {% if error %}
+      <div class="msg-card error" style="margin:16px;">
+        <div class="msg-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        </div>
+        <div>
+          <div class="msg-title">Could not import file</div>
+          <div class="msg-text">{{ error }}</div>
+        </div>
+      </div>
+
+    {% elif result %}
+      <div class="msg-card success" style="margin:16px;">
+        <div class="msg-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <div>
+          <div class="msg-title">{{ result.created }} material{{ result.created|pluralize }} uploaded successfully</div>
+          <div class="msg-text">
+            {% if result.created %}All valid rows have been saved as drafts and are ready for review.{% endif %}
+            {% if result.total %}Total rows: <b>{{ result.total }}</b> &middot; Created: <b>{{ result.created }}</b> &middot; Errors: <b>{{ result.failed }}</b>.{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if result.failed %}
+        <div class="msg-card error" style="margin:0 16px 16px;">
+          <div class="msg-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+          </div>
+          <div>
+            <div class="msg-title">{{ result.failed }} row{{ result.failed|pluralize }} need attention</div>
+            <div class="msg-text">Fix the highlighted rows in your file and re-upload. Valid rows were saved.</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="error-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Description</th>
+                <th>Field</th>
+                <th>Error</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in result.errors %}
+                <tr>
+                  <td class="mono">{{ e.row }}</td>
+                  <td>{{ e.description|default:"—" }}</td>
+                  <td>{{ e.field }}</td>
+                  <td style="color:var(--danger);">{{ e.message }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+
+    {% else %}
+      <div class="empty-state">
+        <div class="e-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        </div>
+        <h4>No file uploaded yet</h4>
+        <p>Choose or drop a file into the upload area to see the import results here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function () {
+  var dropzone = document.getElementById("dropzone");
+  var input = document.getElementById("file-input");
+  var title = document.getElementById("dropzone-title");
+  var form = document.getElementById("upload-form");
+  if (!dropzone || !input) return;
+
+  function showFileName() {
+    if (input.files && input.files[0]) {
+      title.textContent = input.files[0].name;
+      dropzone.classList.add("has-file");
+    }
+  }
+
+  input.addEventListener("change", function () {
+    showFileName();
+    if (input.files && input.files.length) {
+      setTimeout(function () { form.submit(); }, 200);
+    }
+  });
+
+  ["dragenter", "dragover"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove("dragover");
+    });
+  });
+  dropzone.addEventListener("drop", function (e) {
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) {
+      input.files = files;
+      showFileName();
+      setTimeout(function () { form.submit(); }, 200);
+    }
+  });
+})();
+</script>
+
+{% endblock %}

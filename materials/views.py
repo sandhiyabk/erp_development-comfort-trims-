@@ -114,6 +114,11 @@ def material_list(request):
     paginator = Paginator(queryset, 15)
     page_obj = paginator.get_page(request.GET.get("page"))
 
+    rows = [
+        {"material": material, "actions": _detail_actions(material, request.user)}
+        for material in page_obj
+    ]
+
     status_choices = Material.Status.choices
     if role == Profile.APPROVER:
         status_choices = [c for c in status_choices if c[0] != Material.Status.DRAFT]
@@ -123,6 +128,7 @@ def material_list(request):
         "materials/material_list.html",
         {
             "page_obj": page_obj,
+            "rows": rows,
             "status_filter": status_filter,
             "search": search,
             "status_choices": status_choices,

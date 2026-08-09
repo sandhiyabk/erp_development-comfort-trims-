@@ -649,3 +649,101 @@ input[type="number"], input[type="date"], select, textarea {
   background: var(--surface);
 }
 input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px; }
+
+/* ---- Bulk upload page ------------------------------------------------------------------ */
+.upload-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+.upload-form .btn-block { margin-top: 10px; }
+.dropzone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface-2);
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: var(--primary-lighter); }
+.dropzone.has-file { border-color: var(--success); background: var(--success-bg); }
+.dropzone-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dropzone-icon svg { width: 25px; height: 25px; }
+.dropzone h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text-1); }
+.dropzone p { margin: 0; font-size: 12.5px; color: var(--text-3); max-width: 320px; }
+.dz-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+.dz-actions label.btn { margin: 0; }
+.divider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+.divider-row .line { flex: 1; height: 1px; background: var(--border); }
+.upload-submit { margin-top: 4px; }
+
+.msg-card { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius-m); }
+.msg-card.success { background: var(--success-bg); border: 1px solid #BFEBD9; }
+.msg-card.error { background: var(--danger-bg); border: 1px solid #F5CBCC; }
+.note { padding: 10px 14px; border-radius: var(--radius-m); font-size: 13px; margin-bottom: 16px; }
+.note-draft { background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-2); }
+.note-locked { background: var(--info-bg); border: 1px solid #BBDEDC; color: var(--info); }
+.msg-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.msg-card.success .msg-icon { background: #D6F3E6; color: var(--success); }
+.msg-card.error .msg-icon { background: #FADCDD; color: var(--danger); }
+.msg-icon svg { width: 15px; height: 15px; }
+.msg-title { font-weight: 700; font-size: 13px; color: var(--text-1); }
+.msg-text { font-size: 12.5px; color: var(--text-2); margin-top: 2px; line-height: 1.5; }
+
+.error-table td { color: var(--text-1); font-size: 12.5px; }
+.error-table td.mono { color: var(--text-2); font-weight: 600; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--text-3);
+}
+.empty-state .e-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--neutral-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  color: var(--text-3);
+}
+.empty-state .e-icon svg { width: 24px; height: 24px; }
+.empty-state h4 { font-size: 13.5px; font-weight: 700; color: var(--text-2); margin: 0 0 4px; }
+.empty-state p { font-size: 12px; margin: 0; max-width: 280px; }
+
+/* Inline-validation polish: flag the input red as soon as a blur error is present */
+.field:has(.err-msg) .input { border-color: var(--danger); }
+
+@media (max-width: 1000px) {
+  .upload-grid { grid-template-columns: 1fr; }
+}

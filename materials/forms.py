@@ -30,6 +30,54 @@ NON_EDITABLE = [
     "total_stock",
 ]
 
+# Friendly labels applied to the manual-entry form and reused by the bulk
+# upload template/parser so both surfaces stay consistent.
+FIELD_LABELS = {
+    "company_id": "Company ID",
+    "description": "Description",
+    "material_type": "Material Type",
+    "base_uom": "Base Unit of Measure",
+    "old_material_number": "Old Material Number",
+    "customer_material_number": "Customer Material Number",
+    "division": "Division",
+    "gross_weight": "Gross Weight",
+    "net_weight": "Net Weight",
+    "weight_unit": "Weight Unit",
+    "volume": "Volume",
+    "volume_unit": "Volume Unit",
+    "hsn_sac": "HSN/SAC Code",
+    "deletion_flag": "Deletion Flag",
+    "sales_org": "Sales Org",
+    "delivering_plant": "Delivering Plant",
+    "sales_unit": "Sales Unit",
+    "item_category_group": "Item Category Group",
+    "account_assignment_group": "Account Assignment Group",
+    "tax_classification": "Tax Classification",
+    "profit_center": "Profit Center",
+    "mrp_group": "MRP Group",
+    "mrp_type": "MRP Type",
+    "mrp_controller": "MRP Controller",
+    "abc_indicator": "ABC Indicator",
+    "lot_size": "Lot Size",
+    "procurement_type": "Procurement Type",
+    "special_procurement": "Special Procurement",
+    "planned_delivery_days": "Planned Delivery Days",
+    "in_house_production_days": "In-House Production Days",
+    "gr_processing_days": "GR Processing Days",
+    "safety_stock": "Safety Stock",
+    "total_replenishment_lead_time": "Total Replenishment Lead Time",
+    "period_indicator": "Period Indicator",
+    "currency_code": "Currency Code",
+    "value_group": "Value Group",
+    "price_type": "Price Type",
+    "price_unit": "Price Unit",
+    "total_value": "Total Value",
+    "tax_price": "Tax Price",
+    "valuation_category": "Valuation Category",
+    "valuation_type": "Valuation Type",
+    "material_ledger_active": "Material Ledger Active",
+}
+
 
 class MaterialForm(forms.ModelForm):
     class Meta:
@@ -87,6 +135,8 @@ class MaterialForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["company_id"].initial = "COAT"
+        for name, label in FIELD_LABELS.items():
+            self.fields[name].label = label
         self._attach_htmx_validation()
 
     def _attach_htmx_validation(self):
